@@ -1,1 +1,7 @@
 include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 80
+  # Keep trailing commas you add, so you can force a widget tree onto
+  # multiple lines by putting a comma after the last argument.
+  trailing_commas: preserve

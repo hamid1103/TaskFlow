@@ -20,6 +20,28 @@ class ContactGroupsPage extends StatelessWidget {
   }
 }
 
+/// A sidebar component for selecting contact groups on large screens.
+class ContactGroupsSidebar extends StatelessWidget {
+  const ContactGroupsSidebar({
+    super.key,
+    required this.selectedListId,
+    required this.onListSelected,
+  });
+
+  final int selectedListId;
+  final void Function(int) onListSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ContactGroupsView(
+      selectedListId: selectedListId,
+      onListSelected: (list) => onListSelected(list.id),
+    );
+  }
+}
+
+
+//General Contact Groups View widget, used in both Desktop and Mobile
 class _ContactGroupsView extends StatelessWidget {
   const _ContactGroupsView({required this.onListSelected, this.selectedListId});
 
@@ -87,22 +109,4 @@ Widget _buildTrailing(List<Contact> contacts, BuildContext context) {
   );
 }
 
-/// A sidebar component for selecting contact groups on large screens.
-class ContactGroupsSidebar extends StatelessWidget {
-  const ContactGroupsSidebar({
-    super.key,
-    required this.selectedListId,
-    required this.onListSelected,
-  });
 
-  final int selectedListId;
-  final void Function(int) onListSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return _ContactGroupsView(
-      selectedListId: selectedListId,
-      onListSelected: (list) => onListSelected(list.id),
-    );
-  }
-}
