@@ -32,7 +32,7 @@ public class AuthController : ControllerBase
     }
     
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<ActionResult<TokenResponse>> Login([FromBody] LoginRequest request)
     {
         var response = await _authService.LoginAsync(request);
         if (response == null)
@@ -44,7 +44,7 @@ public class AuthController : ControllerBase
     }
     
     [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request)
+    public async Task<ActionResult<TokenResponse>> Refresh([FromBody] RefreshTokenRequest request)
     {
         var response = await _authService.RefreshTokenAsync(request.RefreshToken);
         if (response == null)

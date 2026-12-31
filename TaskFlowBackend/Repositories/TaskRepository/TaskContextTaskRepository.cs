@@ -35,6 +35,14 @@ public class TaskContextTaskRepository : ITaskRepository
         return tasks;
     }
 
+    public async Task DeleteAsync(int id)
+    {
+        PersonalTask? personalTask = await _context.Tasks.FindAsync(id);
+        if(personalTask != null)
+            _context.Tasks.Remove(personalTask);
+        await _context.SaveChangesAsync();
+    }
+    
     public async Task<PersonalTask?> GetByIdAsync(int id, int userId)
     {
         //Filtering on userId means other users' tasks behave as if they don't exist

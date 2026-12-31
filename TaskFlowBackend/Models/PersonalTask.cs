@@ -9,6 +9,7 @@ public class PersonalTask
     public DateTime LastUpdated { get; set; }
     public string Description { get; set; }
     public RecurringType Recurring { get; set; }
+    public List<TaskTag> Tags { get; set; } = [];
     
     public int UserId { get; set; }
     public User User { get; set; } = null!;

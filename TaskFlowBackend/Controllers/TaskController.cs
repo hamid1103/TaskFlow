@@ -21,7 +21,7 @@ public class TaskController : ControllerBase
     }
 
     [HttpPost(Name = "InsertTask")]
-    public async Task<ActionResult<PersonalTask>> AddTask([FromBody] CreateTaskRequest request)
+    public async Task<ActionResult<TaskResponse>> AddTask([FromBody] CreateTaskRequest request)
     {
         DateTime now = DateTime.UtcNow;
         PersonalTask task = new PersonalTask
@@ -29,6 +29,8 @@ public class TaskController : ControllerBase
             Description = request.Description,
             Deadline = request.Deadline,
             Recurring = request.Recurring,
+            //Distinct so sending ["Work", "Work"] stores Work once
+            Tags = request.Tags.Distinct().ToList(),
             Created = now,
             LastUpdated = now,
             //Always take the owner from the token, never from the request body
@@ -36,24 +38,36 @@ public class TaskController : ControllerBase
         };
 
         await _taskRepository.CreateAsync(task);
-        return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
+        return CreatedAtAction(nameof(GetTask), new { id = task.Id }, TaskResponse.FromTask(task));
     }
 
     [HttpGet]
-    public async Task<List<PersonalTask>> GetTasks([FromQuery] int page = 1, [FromQuery] int pageSize = 25)
+    public async Task<List<TaskResponse>> GetTasks([FromQuery] int page = 1, [FromQuery] int pageSize = 25)
     {
-        return await _taskRepository.GetAllAsync(page, pageSize, User.GetUserId());
+        List<PersonalTask> tasks = await _taskRepository.GetAllAsync(page, pageSize, User.GetUserId());
+        return tasks.Select(TaskResponse.FromTask).ToList();
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<PersonalTask>> GetTask(int id)
+    public async Task<ActionResult<TaskResponse>> GetTask(int id)
     {
         PersonalTask? task = await _taskRepository.GetByIdAsync(id, User.GetUserId());
         if (task == null)
         {
             return NotFound();
         }
-        return task;
+        return TaskResponse.FromTask(task);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> DeleteTask(int id)
+    {
+        if (await _taskRepository.GetByIdAsync(id, User.GetUserId()) != null)
+        {
+            await _taskRepository.DeleteAsync(id);
+            return NoContent();
+        }
+        return NotFound();
     }
 
     [HttpGet("count")]
@@ -63,7 +77,7 @@ public class TaskController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<PersonalTask>> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
+    public async Task<ActionResult<TaskResponse>> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
     {
         //Only finds tasks owned by the current user, so nobody can update someone else's task
         PersonalTask? task = await _taskRepository.GetByIdAsync(id, User.GetUserId());
@@ -75,11 +89,12 @@ public class TaskController : ControllerBase
         task.Description = request.Description;
         task.Deadline = request.Deadline;
         task.Recurring = request.Recurring;
+        task.Tags = request.Tags.Distinct().ToList();
         task.Completed = request.Completed;
         task.LastUpdated = DateTime.UtcNow;
 
         await _taskRepository.UpdateAsync(task);
-        return task;
+        return TaskResponse.FromTask(task);
     }
     
 }

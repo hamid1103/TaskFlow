@@ -15,5 +15,10 @@ public class TaskContext(DbContextOptions<TaskContext> options) : DbContext(opti
         modelBuilder.Entity<User>()
             .Property(b => b.ProfilePicture)
             .HasDefaultValue("Corpso_Twins.png");
+
+        //Existing tasks (and inserts that omit the column) get an empty tag list instead of failing
+        modelBuilder.Entity<PersonalTask>()
+            .Property(t => t.Tags)
+            .HasDefaultValueSql("'{}'");
     }
 }

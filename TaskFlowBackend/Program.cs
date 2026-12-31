@@ -1,9 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using TaskFlowBackend.Data;
 using TaskFlowBackend.Models;
 using Scalar.AspNetCore;
@@ -15,13 +17,33 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+builder.Services.AddOpenApi(options =>
+{
+    //3.0 instead of the default 3.1: openapi-generator (Dart) handles 3.0 best
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+    //Say enums are strings, so generators make a real Dart enum instead of dynamic
+    options.AddSchemaTransformer((schema, context, _) =>
     {
-        //Accept and return enums as strings ("Daily") instead of only numbers (2)
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        if (context.JsonTypeInfo.Type.IsEnum)
+        {
+            schema.Type = JsonSchemaType.String;
+        }
+        return Task.CompletedTask;
     });
+});
+
+//One JSON setup for both the controllers (MVC options) and the OpenAPI document (HTTP options):
+//the OpenAPI generator only reads the HTTP options, so without this the spec shows enums as integers
+static void ConfigureJson(JsonSerializerOptions options)
+{
+    //Accept and return enums as strings ("Daily") instead of only numbers (2)
+    options.Converters.Add(new JsonStringEnumConverter());
+    //Numbers are only numbers: no "5" accepted for an int, so the spec says plain "integer"
+    options.NumberHandling = JsonNumberHandling.Strict;
+}
+builder.Services.AddControllers()
+    .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 
 //Define secret vars
 //var predictionApiKey = builder.Configuration.GetValue<string>("PredictionKey");
@@ -35,6 +57,7 @@ builder.Services.AddDbContext<TaskContext>(options =>
         o =>
         {
             o.MapEnum<RecurringType>("recurring");
+            o.MapEnum<TaskTag>("tag");
         });
 });
 
