@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:task_flow/desktop_layout.dart';
 import 'package:task_flow/mobile/task_list_screen_mobile.dart';
+import 'package:task_flow/providers/screen_layout_provider.dart';
 import 'package:task_flow/taskflow_theme.dart';
 
-const largeScreenMinWidth = 800;
-
 void main() {
-  runApp(const MainApp());
+  runApp(ProviderScope(child: MainApp()));
 }
 
 class MainApp extends StatelessWidget {
@@ -25,26 +25,14 @@ class MainApp extends StatelessWidget {
   }
 }
 
-class AdaptiveLayout extends StatefulWidget {
+class AdaptiveLayout extends ConsumerWidget {
   const AdaptiveLayout({super.key});
 
   @override
-  State<AdaptiveLayout> createState() => _AdaptiveLayoutState();
-}
-
-class _AdaptiveLayoutState extends State<AdaptiveLayout> {
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isLargeScreen = constraints.maxWidth > largeScreenMinWidth;
-
-        if (isLargeScreen) {
-          return DesktopLayout();
-        } else {
-          return TaskListScreenMobile();
-        }
-      },
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return switch (ref.watch(screenLayoutProvider)) {
+      ScreenLayout.desktop => DesktopLayout(),
+      ScreenLayout.mobile => TaskListScreenMobile(),
+    };
   }
 }

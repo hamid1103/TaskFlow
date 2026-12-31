@@ -41,14 +41,14 @@ public class TaskController : ControllerBase
         return CreatedAtAction(nameof(GetTask), new { id = task.Id }, TaskResponse.FromTask(task));
     }
 
-    [HttpGet]
+    [HttpGet(Name = "GetTasks")]
     public async Task<List<TaskResponse>> GetTasks([FromQuery] int page = 1, [FromQuery] int pageSize = 25)
     {
         List<PersonalTask> tasks = await _taskRepository.GetAllAsync(page, pageSize, User.GetUserId());
         return tasks.Select(TaskResponse.FromTask).ToList();
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:int}", Name = "GetTask")]
     public async Task<ActionResult<TaskResponse>> GetTask(int id)
     {
         PersonalTask? task = await _taskRepository.GetByIdAsync(id, User.GetUserId());
@@ -59,7 +59,7 @@ public class TaskController : ControllerBase
         return TaskResponse.FromTask(task);
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:int}", Name = "DeleteTask")]
     public async Task<ActionResult> DeleteTask(int id)
     {
         if (await _taskRepository.GetByIdAsync(id, User.GetUserId()) != null)
@@ -70,13 +70,13 @@ public class TaskController : ControllerBase
         return NotFound();
     }
 
-    [HttpGet("count")]
+    [HttpGet("count", Name = "GetTaskCount")]
     public async Task<int> GetTotalCount()
     {
         return await _taskRepository.GetTotalCountAsync(User.GetUserId());
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:int}", Name = "UpdateTask")]
     public async Task<ActionResult<TaskResponse>> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
     {
         //Only finds tasks owned by the current user, so nobody can update someone else's task

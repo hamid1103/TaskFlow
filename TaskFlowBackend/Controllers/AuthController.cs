@@ -19,7 +19,7 @@ public class AuthController : ControllerBase
         _userRepository = userRepository;
     }
     
-    [HttpPost("register")]
+    [HttpPost("register", Name = "Register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         var user = await _authService.RegisterAsync(request);
@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
         return Ok(new { user.Id, user.Username });
     }
     
-    [HttpPost("login")]
+    [HttpPost("login", Name = "Login")]
     public async Task<ActionResult<TokenResponse>> Login([FromBody] LoginRequest request)
     {
         var response = await _authService.LoginAsync(request);
@@ -43,7 +43,7 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
     
-    [HttpPost("refresh")]
+    [HttpPost("refresh", Name = "RefreshToken")]
     public async Task<ActionResult<TokenResponse>> Refresh([FromBody] RefreshTokenRequest request)
     {
         var response = await _authService.RefreshTokenAsync(request.RefreshToken);
@@ -55,7 +55,7 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
     
-    [HttpGet("protected")]
+    [HttpGet("protected", Name = "GetProtected")]
     [Authorize]
     public IActionResult Protected()
     {
@@ -63,7 +63,7 @@ public class AuthController : ControllerBase
         return Ok($"Hello, {username}! This is a protected endpoint.");
     }
     
-    [HttpPost("revoke")]
+    [HttpPost("revoke", Name = "RevokeToken")]
     public async Task<IActionResult> Revoke([FromBody] RefreshTokenRequest request)
     {
         var success = await _authService.RevokeRefreshTokenAsync(request.RefreshToken);

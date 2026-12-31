@@ -23,7 +23,7 @@ namespace TaskFlowBackend.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "recurring", new[] { "bi_weekly", "daily", "monthly", "none", "weekly" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "tag", new[] { "errands", "home", "personal", "work" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "tag", new[] { "errands", "home", "personal", "school", "work" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("TaskFlowBackend.Models.PersonalTask", b =>

@@ -1,57 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:task_flow/components/tag_chip.dart';
+import 'package:task_flow/models/personal_task.dart';
+import 'package:task_flow/providers/screen_layout_provider.dart';
+import 'package:task_flow/providers/select_task_provider.dart';
+import 'package:task_flow/providers/task_provider.dart';
 import 'package:task_flow/screens/task_details.dart';
 
-//TO:DO Prevent double written lines. For prototyping is okay...
-const largeScreenMinWidth = 800;
-
-class TaskCard extends StatefulWidget {
-  const TaskCard(this.title, {super.key});
-  final String title;
+class TaskCard extends ConsumerWidget {
+  const TaskCard(this.task, {super.key});
+  final PersonalTask task;
 
   @override
-  State<StatefulWidget> createState() => _TaskCardState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final layout = ref.watch(screenLayoutProvider);
+    return switch (layout) {
+      ScreenLayout.desktop => _buildDesktop(context, ref),
+      ScreenLayout.mobile => _buildMobile(context, ref),
+    };
+  }
 
-class _TaskCardState extends State<TaskCard> {
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isLargeScreen = constraints.maxWidth > largeScreenMinWidth;
-        if (isLargeScreen) {
-          return Container(
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.amber,
-              border: Border(
-                top: BorderSide(color: Colors.grey, width: 5),
-                bottom: BorderSide(color: Colors.grey, width: 5),
-              ),
+  Widget _buildDesktop(BuildContext context, WidgetRef ref) {
+    final isSelected = ref.watch(
+      selectTaskProvider.select((id) => id == task.id),
+    );
+    final colors = Theme.of(context).colorScheme;
+    return Card.outlined(
+      clipBehavior: .hardEdge,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isSelected ? colors.primary : colors.outlineVariant,
+          width: isSelected ? 2 : 1,
+        ),
+      ),
+      child: InkWell(
+        splashColor: Colors.blue.withAlpha(30),
+        onTap: () => ref.read(selectTaskProvider.notifier).select(task),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Checkbox(
+                  value: task.completed,
+                  onChanged: (_) =>
+                      ref.read(taskProvider.notifier).toggleCompleted(task.id),
+                ),
+                Expanded(child: Text(task.description)),
+                if (task.tags.isNotEmpty) ...[
+                  TagChips(task.tags),
+                  const SizedBox(width: 12),
+                ],
+              ],
             ),
-            child: Row(),
-          );
-        } else {
-          return Card(
-            clipBehavior: .hardEdge,
-            child: InkWell(
-              splashColor: Colors.blue.withAlpha(30),
-              onTap: () {
-                Navigator.of(
-                  context,
-                ).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => TaskDetails(widget.title),
-                  ),
-                );
-              },
-              child: Padding(
-                padding: EdgeInsetsGeometry.all(6),
-                child: Text(widget.title),
-              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobile(BuildContext context, WidgetRef ref) {
+    return Card(
+      clipBehavior: .hardEdge,
+      child: InkWell(
+        splashColor: Colors.blue.withAlpha(30),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => TaskDetails(task),
             ),
           );
-        }
-      },
+        },
+        child: Padding(
+          padding: EdgeInsetsGeometry.all(6),
+          child: Row(
+            children: [
+              Checkbox(
+                value: task.completed,
+                onChanged: (_) =>
+                    ref.read(taskProvider.notifier).toggleCompleted(task.id),
+              ),
+              Expanded(child: Text(task.description)),
+              if (task.tags.isNotEmpty) ...[
+                TagChips(task.tags),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

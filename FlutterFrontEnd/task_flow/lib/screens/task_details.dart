@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_flow/models/personal_task.dart';
 import 'package:task_flow/screens/task_editor.dart';
 import 'package:task_flow/taskflow_theme.dart';
 
@@ -7,9 +8,9 @@ const largeScreenMinWidth = 800;
 
 class TaskDetails extends StatefulWidget {
   //TO:DO Make a Task Data model to pass through
-  const TaskDetails(this.title, {super.key});
+  const TaskDetails(this.task, {super.key});
 
-  final String title;
+  final PersonalTask task;
 
   @override
   State<StatefulWidget> createState() => _TaskDetailsState();
@@ -22,7 +23,7 @@ class _TaskDetailsState extends State<TaskDetails> {
       builder: (context, constraints) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(widget.title),
+            title: Text(widget.task.description),
           ),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +32,7 @@ class _TaskDetailsState extends State<TaskDetails> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => TaskEditor(widget.title),
+                      builder: (context) => TaskEditor(widget.task),
                     ),
                   );
                 },
@@ -39,7 +40,7 @@ class _TaskDetailsState extends State<TaskDetails> {
               ),
               Text("Task Details"),
               Text(
-                widget.title,
+                widget.task.description,
                 style: TaskflowTheme.dark.textTheme.headlineSmall,
               ),
             ],

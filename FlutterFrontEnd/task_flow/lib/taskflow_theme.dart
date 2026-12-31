@@ -73,6 +73,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
     required this.tagWork,
     required this.tagPersonal,
     required this.tagHome,
+    required this.tagSchool,
     required this.tagErrands,
     required this.textMuted,
     required this.success,
@@ -84,6 +85,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
   final Color tagWork;
   final Color tagPersonal;
   final Color tagHome;
+  final Color tagSchool;
   final Color tagErrands;
 
   /// Tertiary text: placeholders, description previews, section headers.
@@ -98,6 +100,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
     priorityLow: Color(0xFF2DD4BF),
     tagWork: Color(0xFF60A5FA),
     tagPersonal: Color(0xFFF472B6),
+    tagSchool: Color.fromARGB(255, 88, 106, 226),
     tagHome: Color(0xFF34D399),
     tagErrands: Color(0xFFA78BFA),
     textMuted: Color(0xFF6E6E82),
@@ -112,6 +115,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
     tagWork: Color(0xFF2563EB),
     tagPersonal: Color(0xFFDB2777),
     tagHome: Color(0xFF059669),
+    tagSchool: Color.fromARGB(255, 88, 106, 226),
     tagErrands: Color(0xFF7C3AED),
     textMuted: Color(0xFF8A8AA0),
     success: Color(0xFF0E9F8E),
@@ -130,6 +134,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
     Color? tagPersonal,
     Color? tagHome,
     Color? tagErrands,
+    Color? tagSchool,
     Color? textMuted,
     Color? success,
   }) {
@@ -142,6 +147,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
       tagHome: tagHome ?? this.tagHome,
       tagErrands: tagErrands ?? this.tagErrands,
       textMuted: textMuted ?? this.textMuted,
+      tagSchool: tagSchool ?? this.tagSchool,
       success: success ?? this.success,
     );
   }
@@ -156,6 +162,7 @@ class TaskflowColors extends ThemeExtension<TaskflowColors> {
       tagWork: Color.lerp(tagWork, other.tagWork, t)!,
       tagPersonal: Color.lerp(tagPersonal, other.tagPersonal, t)!,
       tagHome: Color.lerp(tagHome, other.tagHome, t)!,
+      tagSchool: Color.lerp(tagSchool, other.tagSchool, t)!,
       tagErrands: Color.lerp(tagErrands, other.tagErrands, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
       success: Color.lerp(success, other.success, t)!,
